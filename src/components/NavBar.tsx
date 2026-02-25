@@ -1,6 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
-import { Link } from "react-router-dom";
 
 const navLinks = [
   { label: "About Me", href: "#about" },
@@ -11,8 +10,26 @@ const navLinks = [
   { label: "Contact", href: "#contact" },
 ];
 
+const sectionIds = navLinks.map((l) => l.href.slice(1));
+
 const Navbar = () => {
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("");
+
+  useEffect(() => {
+    const observers: IntersectionObserver[] = [];
+    sectionIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const obs = new IntersectionObserver(
+        ([entry]) => { if (entry.isIntersecting) setActive(id); },
+        { rootMargin: "-30% 0px -60% 0px" }
+      );
+      obs.observe(el);
+      observers.push(obs);
+    });
+    return () => observers.forEach((o) => o.disconnect());
+  }, []);
 
   return (
     <nav className="fixed left-0 right-0 top-0 z-50 glass-card border-b border-border/50">
@@ -34,20 +51,14 @@ const Navbar = () => {
             <li key={link.href}>
               <a
                 href={link.href}
-                className="text-xs font-medium uppercase tracking-widest text-muted-foreground transition-colors duration-200 hover:text-primary"
+                className={`text-xs font-medium uppercase tracking-widest transition-colors duration-200 hover:text-primary ${
+                  active === link.href.slice(1) ? "text-primary" : "text-muted-foreground"
+                }`}
               >
                 {link.label}
               </a>
             </li>
           ))}
-          <li>
-            <Link
-              to="/admin"
-              className="text-xs font-medium uppercase tracking-widest text-muted-foreground transition-colors duration-200 hover:text-primary"
-            >
-              Admin
-            </Link>
-          </li>
         </ul>
 
         {/* Mobile toggle */}
@@ -69,21 +80,14 @@ const Navbar = () => {
                 <a
                   href={link.href}
                   onClick={() => setOpen(false)}
-                  className="block rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+                  className={`block rounded-md px-3 py-2 text-sm font-medium transition hover:bg-secondary hover:text-foreground ${
+                    active === link.href.slice(1) ? "text-primary" : "text-muted-foreground"
+                  }`}
                 >
                   {link.label}
                 </a>
               </li>
             ))}
-            <li>
-              <Link
-                to="/admin"
-                onClick={() => setOpen(false)}
-                className="block rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground"
-              >
-                Admin
-              </Link>
-            </li>
           </ul>
         </div>
       )}

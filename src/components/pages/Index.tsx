@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import Navbar from "@/components/NavBar";
 import ProfileCard from "@/components/ProfileCard";
 import AnimatedSection from "@/components/AnimatedSection";
@@ -5,7 +6,7 @@ import SkillsSection from "@/components/SkillsSection";
 import { ExperienceTimeline, EducationTimeline } from "@/components/Timeline";
 import ProjectsGrid from "@/components/ProjectsGrid";
 import ContactSection from "@/components/ContactSection";
-import { Code, Zap, Users, Lightbulb } from "lucide-react";
+import { Code, Zap, Users, Lightbulb, ArrowUp } from "lucide-react";
 
 const highlights = [
   { icon: Code, title: "Clean Architecture", desc: "Writing maintainable, scalable code with SOLID principles." },
@@ -15,6 +16,14 @@ const highlights = [
 ];
 
 const Index = () => {
+  const [showTop, setShowTop] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 400);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
     <div className="relative min-h-screen overflow-hidden bg-background">
       {/* Animated orbs */}
@@ -129,6 +138,17 @@ const Index = () => {
         
         </div>
       </main>
+
+      {/* Scroll-to-top button */}
+      {showTop && (
+        <button
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          aria-label="Scroll to top"
+          className="fixed bottom-8 right-8 z-50 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-all duration-300 hover:scale-110 hover:shadow-[0_0_20px_hsl(199_89%_48%/0.5)]"
+        >
+          <ArrowUp size={18} />
+        </button>
+      )}
     </div>
   );
 };
